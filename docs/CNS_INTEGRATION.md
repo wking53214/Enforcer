@@ -46,7 +46,7 @@ consumer or a complete CNS gate chain exists in this repository. The OMEGA
 observer and gate must be connected to a real consumer and independently
 observed outcome before making path-coverage or outcome-integrity claims.
 
-CI runs the CNS tests in a `cns` job that installs CNS tag v4.3.0 (commit `3f033c3d4dbefefdc8e1517696466de8cc7932f5`) and
+CI runs the CNS tests in a `cns` job that installs CNS tag v4.4.0 (commit `3c3321710eba7549bd13ee4c7e227399e4021722`) and
 sets `ENFORCER_REQUIRE_CNS=1`, so a missing `cns` fails the run and those tests
 cannot skip; the job also fails if any test is skipped. Standard-library-only
 local runs, without CNS and without the variable, still skip them.
