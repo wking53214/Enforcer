@@ -43,6 +43,7 @@ All diagram elements above are intended interfaces in this prototype. The diagra
 - The default SQLite store is in-memory and loses replay history on process exit; it is used only when no verifier is configured, since a configured verifier requires an explicit `replay_store`. A file-backed instance persists locally. Neither local mode coordinates replay protection across hosts.
 - Replay records are not currently pruned. Retention and cleanup require a policy that does not allow any valid grant to become reusable.
 - This library cannot prevent callers from invoking the same action through an unguarded alternate path.
+- Stage 3 path review found no real action consumer in this checkout. The current `execute()` callback API and CNS adapter are integration seams, not evidence of a wired effect path; see [the Stage 3 action consumer contract](STAGE3_ACTION_CONSUMER_CONTRACT.md).
 - The current `Decision` is a local function result, not an independently signed, tamper-evident event ledger.
 - No constitutional amendment workflow or protected-change mechanism exists here.
 - The One Ring investigation must compare this capability with existing repositories before deciding to retain it.

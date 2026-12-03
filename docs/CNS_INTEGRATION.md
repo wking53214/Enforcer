@@ -42,7 +42,8 @@ have happened before the exception, its outcome remains unknown. An OMEGA
 failure happens after the action and cannot roll the effect back.
 
 These functions are integration seams, not evidence that an Enforcer action
-consumer or a complete CNS gate chain exists in this repository. The OMEGA
+consumer or a complete CNS gate chain exists in this repository. Stage 3 is
+blocked pending a real consumer; see the [action consumer contract](STAGE3_ACTION_CONSUMER_CONTRACT.md). The OMEGA
 observer and gate must be connected to a real consumer and independently
 observed outcome before making path-coverage or outcome-integrity claims.
 
