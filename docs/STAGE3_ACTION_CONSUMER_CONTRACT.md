@@ -1,4 +1,4 @@
-# Stage 3 — Action consumer map and adapter contract
+# Stage 3: Action consumer map and adapter contract
 
 ## Status: BLOCKED / UNKNOWN
 
