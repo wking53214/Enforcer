@@ -54,7 +54,7 @@ Gate: a source map and tests prove coverage for the selected consumer. Unknown r
 
 Goal: distinguish authorization from attempt, effect, and outcome.
 
-- First inspect CNS, TIE, or other existing STACK evidence/ledger facilities and the selected consumer's idempotency support. Reuse/adapt existing facilities where justified; do not create a competing universal audit database by default.
+- First inspect CNS, TIE, or other existing ≡TACK evidence/ledger facilities and the selected consumer's idempotency support. Reuse/adapt existing facilities where justified; do not create a competing universal audit database by default.
 - Keep distinct states for `AUTHORIZED`, `ATTEMPTED`, `COMPLETED`, `FAILED`, and `OUTCOME_UNKNOWN` (names may be adapted to repo conventions).
 - Correlate request/envelope digest, grant/proof digest, policy version, gate decision, attempt, downstream operation ID, and independently observed result without logging secrets.
 - A timeout after an external call must not be reported as failure if the effect may have happened; represent outcome unknown and reconcile.
@@ -65,7 +65,7 @@ Gate: tests cover success, pre-effect failure, downstream failure, timeout/unkno
 
 ## Stage 5 — Delegation and agent identity chain (P4, conditional)
 
-Only implement if source inspection confirms STACK needs to authorize agent/tool/service delegation now.
+Only implement if source inspection confirms ≡TACK needs to authorize agent/tool/service delegation now.
 
 - Bind initiating human/principal, acting agent/service, delegated authority, parent request/trace ID, action/target scope, expiry, and delegation depth/limits.
 - Each delegation must be no broader than the authority delegated to it; no implicit privilege escalation.
@@ -83,7 +83,7 @@ Consider in this order, without creating redundant systems:
 6. Recovery/compensation semantics for partial external effects.
 7. Conformance and bypass testing in CI/deployment.
 
-For each, inspect existing STACK components first and assign one disposition: INTEGRATE, PARTIAL, ADAPT, CONCEPT ONLY, SEPARATE, DEFER, REJECT, or NO ACTION. Do not build a second policy engine, custom cryptography, universal transaction framework, or duplicate CNS/TIE ledger without a specific source-grounded gap.
+For each, inspect existing ≡TACK components first and assign one disposition: INTEGRATE, PARTIAL, ADAPT, CONCEPT ONLY, SEPARATE, DEFER, REJECT, or NO ACTION. Do not build a second policy engine, custom cryptography, universal transaction framework, or duplicate CNS/TIE ledger without a specific source-grounded gap.
 
 ## Final stage gate
 

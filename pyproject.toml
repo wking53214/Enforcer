@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tack-enforcer"
 version = "0.1.2"
-description = "A fail-closed, action-bound authorization gate prototype for the STACK / One Ring investigation."
+description = "A fail-closed, action-bound authorization gate prototype for the ≡TACK / One Ring investigation."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "≡TACK" }]
