@@ -1,6 +1,6 @@
 # Threat model — Enforcer 0.1.0
 
-Written for 0.1.0. `pyproject.toml` now says 0.1.2; this model has not been re-read line by line against that version. Its attack list does not cover the revalidation seam (`AuthorizationRevalidator` in `src/enforcer/revalidation.py`: a status that is `REVOKED` or `UNKNOWN`, or one bound to a different envelope digest or policy version), which the code handles.
+Written for 0.1.0. `pyproject.toml` now says 0.1.2; this model has not been re-read line by line against that version. Its in-scope attack list has no entries for the revalidation seam (`AuthorizationRevalidator` in `src/enforcer/revalidation.py`: a status that is `REVOKED` or `UNKNOWN`, or one bound to a different envelope digest or policy version), which the code handles and the unit tests cover. An unsafe revalidator is listed under out of scope, and the paragraph after that list describes the revalidation checks.
 
 ## Assets to protect
 
