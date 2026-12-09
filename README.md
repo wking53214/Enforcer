@@ -80,6 +80,122 @@ with Enforcer(
 
 The example describes an integration shape; it is not a working deployment adapter. Both trusted adapters must be independently selected, implemented, configured, and reviewed. The identifiers must come from trusted action-path inputs, not from model-generated claims. The context manager closes the replay store; it does not roll back an already consumed grant.
 
+## Install
+
+To use the package from another project, install it from a checkout (Python 3.11 or newer, standard library only):
+
+```bash
+pip install .
+python -c "import enforcer; print(enforcer.__version__)"
+```
+
+The PyPI distribution name is `tack-enforcer`; the import name is `enforcer`. Checked 2026-12-09: a fresh virtual environment, `pip install .`, then the example below and the unit tests (74 tests, 5 skipped because they need CNS) ran as described.
+
+## Reason codes
+
+Every `Decision` carries a `reason_code`. The checks run in this order and the first failing check decides (`src/enforcer/gate.py`).
+
+| Code | Meaning |
+|---|---|
+| `PROOF_MISSING` | No proof, or an empty or non-bytes proof. |
+| `PROOF_INVALID` | The verifier raised `ProofVerificationError`. |
+| `VERIFIER_ERROR` | The verifier raised any other exception. |
+| `CLAIMS_INVALID` | The verifier returned something that is not `GrantClaims`, or has no stable id. |
+| `SCOPE_MISMATCH` | A grant field differs from the request (the message names the field). |
+| `GRANT_NOT_YET_VALID` | Issue time is later than now plus the allowed clock skew. |
+| `GRANT_EXPIRED` | Expiry is at or before now. |
+| `GRANT_LIFETIME_TOO_LONG` | Expiry minus issue time exceeds the policy maximum. |
+| `AUTHORITY_REVALIDATION_ERROR` | The revalidator raised an exception. |
+| `AUTHORITY_STATUS_INVALID` | The revalidator returned a non-status object, no stable id, or bad timestamps. |
+| `GRANT_REVOKED` | The revalidator reported `REVOKED`. |
+| `AUTHORITY_STATUS_UNKNOWN` | The revalidator reported `UNKNOWN`. |
+| `AUTHORITY_CONTEXT_MISMATCH` | The status is bound to a different envelope digest or policy version. |
+| `AUTHORITY_STATUS_STALE` | The status is future-dated, expired, older than the maximum age, or valid for longer than the maximum age. |
+| `REPLAY_STORE_ERROR` | The replay store raised an exception. |
+| `GRANT_REPLAYED` | The nonce or request ID was already consumed. |
+| `VERIFIED_ACTION_BOUND_GRANT` | ALLOW. The only allow code. |
+
+## Adapter contract and a runnable example
+
+The gate trusts three adapters that the deployer supplies. Their protocols are in `src/enforcer/proofs.py`, `src/enforcer/revalidation.py` and `src/enforcer/replay.py`.
+
+- `ProofVerifier`: a `verifier_id` string and `verify_and_decode(proof: bytes) -> GrantClaims`. It must authenticate the proof and the issuer, and raise `ProofVerificationError` on any failure.
+- `AuthorizationRevalidator`: a `revalidator_id` string and `revalidate(envelope, claims) -> AuthorizationStatus`. The status must be bound to `envelope.envelope_sha256` and the policy version, and must be fresh (see `GatePolicy`).
+- `ReplayStore`: `consume(issuer_id, nonce, request_id) -> bool`, true exactly once. A store may also declare an `expires_at` keyword.
+
+The script below uses fake adapters so it runs as is. The fakes accept one hard-coded proof and always say CURRENT, so they are unsafe for anything except this demonstration. It prints an allow, then a replay denial:
+
+```python
+import hashlib
+from datetime import datetime, timedelta, timezone
+
+from enforcer import (
+    ActionRequest,
+    AuthorizationStatus,
+    AuthorizationStatusValue,
+    Enforcer,
+    GrantClaims,
+    ProofVerificationError,
+    SQLiteReplayStore,
+)
+
+NOW = datetime.now(timezone.utc)
+SHA = hashlib.sha256(b"params").hexdigest()
+
+
+def make_request(request_id):
+    return ActionRequest(
+        subject_id="alice", action="deploy:release", target_type="service",
+        target_id="svc-1", request_id=request_id, parameters_sha256=SHA,
+        policy_version="p1", evidence_sha256=None, schema_version=1,
+    )
+
+
+class FakeVerifier:  # NOT secure: accepts one hard-coded proof. Demo only.
+    verifier_id = "demo/fake-verifier"
+
+    def verify_and_decode(self, proof):
+        if proof != b"demo-proof":
+            raise ProofVerificationError("unknown proof")
+        return GrantClaims(
+            issuer_id="demo-issuer", subject_id="alice", action="deploy:release",
+            target_type="service", target_id="svc-1", evidence_sha256=None,
+            request_id="req-1", parameters_sha256=SHA, policy_version="p1",
+            schema_version=1, issued_at=NOW, expires_at=NOW + timedelta(minutes=1),
+            nonce="n-1",
+        )
+
+
+class FakeRevalidator:  # NOT an authority: always says CURRENT. Demo only.
+    revalidator_id = "demo/fake-revalidator"
+
+    def revalidate(self, envelope, claims):
+        now = datetime.now(timezone.utc)
+        return AuthorizationStatus(
+            status=AuthorizationStatusValue.CURRENT,
+            envelope_sha256=envelope.envelope_sha256,
+            policy_version=envelope.policy_version,
+            checked_at=now, valid_until=now + timedelta(seconds=20),
+        )
+
+
+with Enforcer(
+    verifier=FakeVerifier(), revalidator=FakeRevalidator(), replay_store=SQLiteReplayStore()
+) as gate:
+    request = make_request("req-1")
+    first = gate.execute(request, b"demo-proof", lambda: "deployed")
+    print(first.action_invoked, first.decision.reason_code, first.value)
+    again = gate.execute(request, b"demo-proof", lambda: "deployed")
+    print(again.action_invoked, again.decision.reason_code)
+```
+
+Expected output:
+
+```
+True VERIFIED_ACTION_BOUND_GRANT deployed
+False GRANT_REPLAYED
+```
+
 ## Security boundary
 
 Enforcer can gate only the callback routed through `execute`. It cannot prove that another code path, alternate repository, shell command, queue consumer, worker, or administrator cannot perform the same action without it. That requires tracing the actual consequential action consumer and testing bypass paths.
