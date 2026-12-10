@@ -2,6 +2,9 @@
 
 ## Source inspected
 
+Historical: this section records the first inspection. CI now runs the adapter
+against CNS v4.4.0; see the last paragraph.
+
 The CNS repository was cloned read-only to `/tmp/enforcer-cns-inspection` at
 commit `1b86c8280ca426c164f7768e4ef527d794ff7992` (`cns` 1.9.0). Its README
 defines CNS as dependency-free row shapes and interfaces. `cns.gate` provides
@@ -15,8 +18,9 @@ those to CNS and does not modify the CNS repository.
 `enforcer.cns_integration` is an optional module. It imports the public
 `cns.gate` contract only when an application imports this module; the core
 Enforcer package has no CNS runtime dependency. The application must install
-or expose a reviewed, pinned CNS checkout. This integration was exercised
-against the commit above. No dependency was added to `pyproject.toml`.
+or expose a reviewed, pinned CNS checkout. This integration was first exercised
+against the commit above, and CI now exercises it against v4.4.0. No dependency
+was added to `pyproject.toml`.
 
 `execute_with_cns(...)` always calls `Enforcer.execute(...)` for the action.
 It returns a `CNSExecutionReport` that keeps the original `ExecutionOutcome`
