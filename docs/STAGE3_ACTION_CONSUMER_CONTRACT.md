@@ -7,6 +7,9 @@ The repository has no application API, queue worker, scheduled task, admin
 handler, deployment client, payment client, or other downstream action
 implementation. Consequently, no source-grounded effect path can be selected,
 and complete path enforcement or bypass coverage cannot be demonstrated here.
+Outside this repository, ZTS `src/zts/release.py` calls `Enforcer.execute` at
+its release boundary (pinned at commit `e4d5688`); that path is not mapped or
+tested here, so the status above is unchanged.
 
 ## Inspected path map
 

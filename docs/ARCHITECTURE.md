@@ -41,7 +41,7 @@ All diagram elements above are intended interfaces in this prototype. The diagra
 
 - No production verifier, key format, identity provider, issuer registry, revocation mechanism, or trust-anchor governance is selected.
 - The default SQLite store is in-memory and loses replay history on process exit; it is used only when no verifier is configured, since a configured verifier requires an explicit `replay_store`. A file-backed instance persists locally. Neither local mode coordinates replay protection across hosts.
-- Replay records are not currently pruned. Retention and cleanup require a policy that does not allow any valid grant to become reusable.
+- Replay records are pruned only when the operator calls `SQLiteReplayStore.prune(grace)` (from 0.1.1). It deletes only records for grants that expired more than `grace` ago, which `authorize` refuses as expired before it consults the store, and never deletes records with no recorded expiry. Nothing prunes automatically.
 - This library cannot prevent callers from invoking the same action through an unguarded alternate path.
 - Stage 3 path review found no real action consumer in this checkout. The current `execute()` callback API and CNS adapter are integration seams, not evidence of a wired effect path; see [the Stage 3 action consumer contract](STAGE3_ACTION_CONSUMER_CONTRACT.md).
 - The current `Decision` is a local function result, not an independently signed, tamper-evident event ledger.

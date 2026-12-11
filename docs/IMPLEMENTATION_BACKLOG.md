@@ -4,7 +4,7 @@ This backlog is intentionally a set of review gates, not authorization to deploy
 
 | ID | Work | Why it matters | Acceptance evidence | Status |
 |---|---|---|---|---|
-| ENF-001 | Inspect actual consumer path(s) before integrating this gate | A local guard is bypassable if action consumers do not call it | Source map from request through the real consumer; positive and bypass tests | BLOCKED / UNKNOWN — no real consumer exists in this checkout; see [Stage 3 action consumer contract](STAGE3_ACTION_CONSUMER_CONTRACT.md) |
+| ENF-001 | Inspect actual consumer path(s) before integrating this gate | A local guard is bypassable if action consumers do not call it | Source map from request through the real consumer; positive and bypass tests | BLOCKED / UNKNOWN — no real consumer exists in this checkout; see [Stage 3 action consumer contract](STAGE3_ACTION_CONSUMER_CONTRACT.md). Outside it, ZTS `src/zts/release.py` calls `execute` (pinned at `e4d5688`, run by ZTS CI's `enforcer` job); that path is not mapped here |
 | ENF-002 | Select external proof/issuer model | The current verifier seam is intentionally abstract | Independent review of issuer scope, identity, integrity, revocation and key custody | NOT STARTED |
 | ENF-003 | Select trust-root and protected-change controls | A verifier can be undermined if its own trust policy can be changed unilaterally | Demonstrated protected change path plus adversarial test | NOT STARTED |
 | ENF-004 | Decide replay-store deployment model | SQLite implementation is local, not multi-host | Concurrency tests against chosen deployment store | NOT STARTED |

@@ -1,6 +1,6 @@
 # Threat model — Enforcer 0.1.0
 
-Written for 0.1.0. `pyproject.toml` now says 0.1.2; this model has not been re-read line by line against that version. Its in-scope attack list has no entries for the revalidation seam (`AuthorizationRevalidator` in `src/enforcer/revalidation.py`: a status that is `REVOKED` or `UNKNOWN`, or one bound to a different envelope digest or policy version), which the code handles and the unit tests cover. An unsafe revalidator is listed under out of scope, and the paragraph after that list describes the revalidation checks.
+Written for 0.1.0. `pyproject.toml` now says 0.1.2; this model has not been re-read line by line against that version. The last five entries of its in-scope attack list were added on 2026-12-10 for cases the current (0.1.2) unit tests cover, including the revalidation seam (`AuthorizationRevalidator` in `src/enforcer/revalidation.py`). An unsafe revalidator is listed under out of scope, and the paragraph after that list describes the revalidation checks.
 
 ## Assets to protect
 
@@ -19,6 +19,11 @@ Written for 0.1.0. `pyproject.toml` now says 0.1.2; this model has not been re-r
 - Reuse of a consumed nonce or request ID.
 - Replay database failure.
 - Attempted action callback after denial.
+- A `REVOKED`, `UNKNOWN`, stale, future-dated or mismatched authorization status, or a revalidator that fails (`tests/test_gate.py`).
+- Target type, evidence digest, parameter digest, policy version or schema version substitution (`tests/test_gate.py`).
+- An action envelope with duplicate keys, unknown fields, non-canonical bytes, an unsupported version or a malformed digest (`tests/test_gate.py`).
+- An `on_allow` callback that raises (`tests/test_observability_retention.py`).
+- Replay after pruning, and pruning of a record whose grant has not expired (`tests/test_observability_retention.py`).
 
 These are unit-level tests against the prototype, not evidence that real-world consumers are protected.
 
