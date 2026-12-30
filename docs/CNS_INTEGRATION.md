@@ -51,7 +51,7 @@ blocked pending a real consumer; see the [action consumer contract](STAGE3_ACTIO
 observer and gate must be connected to a real consumer and independently
 observed outcome before making path-coverage or outcome-integrity claims.
 
-CI runs the CNS tests in a `cns` job that installs CNS tag v4.5.1 (commit `37e336a9ce82f34c26e4e4d7d9ae9666596b5604`) and
+CI runs the CNS tests in a `cns` job that installs CNS tag v5.0.0 (commit `728eda653956865dd3032104d355780191fae8de`) and
 sets `ENFORCER_REQUIRE_CNS=1`, so a missing `cns` fails the run and those tests
 cannot skip; the job also fails if any test is skipped. Standard-library-only
 local runs, without CNS and without the variable, still skip them.
